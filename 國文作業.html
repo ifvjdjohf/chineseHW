@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>與鄭成功的機緣</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: #f6eddc;
+      background: #171a23;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 25% 12%, #514338 0%, transparent 48%),
+                  linear-gradient(145deg, #292a35, #151922 75%);
+    }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #ffe2a3; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    #app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(16px, 4vw, 56px);
+    }
+    .landing {
+      flex: 1;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      gap: 18px;
+    }
+    .eyebrow { color: #d9ba83; letter-spacing: .25em; font-size: .85rem; }
+    h1, h2, .speaker { font-family: "PMingLiU", "Noto Serif TC", serif; }
+    h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 5rem); letter-spacing: .14em; }
+    .primary, .choice {
+      color: #fff1d6;
+      border: 1px solid #b59662;
+      border-radius: 999px;
+      background: #443a30;
+      padding: 12px 24px;
+      transition: background .18s, transform .18s;
+    }
+    .primary:hover, .choice:hover { background: #63503a; transform: translateY(-1px); }
+    .landing .primary { justify-self: center; margin-top: 12px; }
+    .menu { flex: 1; display: grid; align-content: center; justify-items: center; gap: 20px; }
+    .menu h2 { margin: 0; font-size: 2rem; }
+    .categories, .choices { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .categories { max-width: 580px; }
+    .notice { color: #d5c5aa; min-height: 1.5em; margin: 0; }
+    .dialogue {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      width: min(100%, 1100px);
+      margin: 0 auto;
+    }
+    .scene {
+      flex: 1;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      padding: 24px 0;
+    }
+    .seal {
+      border: 1px solid #b59662;
+      border-radius: 50%;
+      width: clamp(70px, 12vw, 125px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      color: #e4c38b;
+      font-family: "PMingLiU", serif;
+      font-size: clamp(2rem, 5vw, 4rem);
+      box-shadow: 0 0 45px #b58c4830;
+    }
+    .scene-name { font-size: clamp(1.3rem, 3vw, 2rem); letter-spacing: .25em; }
+    .panel {
+      position: relative;
+      background: linear-gradient(110deg, #25232cf5, #252936f5);
+      border: 1px solid #a4885e;
+      border-radius: 14px;
+      padding: clamp(20px, 3.5vw, 42px);
+      box-shadow: 0 14px 42px #0005;
+    }
+    .speaker {
+      color: #f1d29b;
+      font-size: 1.35rem;
+      font-weight: bold;
+      letter-spacing: .12em;
+      margin-bottom: 12px;
+    }
+    .line {
+      font-size: clamp(1.08rem, 2.1vw, 1.5rem);
+      line-height: 1.85;
+      margin: 0;
+      min-height: 3.7em;
+      overflow-wrap: anywhere;
+    }
+    .panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .progress { color: #c0b29e; font-size: .85rem; }
+    .next { border: 0; background: transparent; color: #f1d29b; padding: 8px; }
+    .choices { justify-content: flex-end; margin-top: 18px; }
+    .choice { padding: 10px 20px; }
+    .leave { color: #d4c8b5; border-color: #726a5e; background: #302d30; }
+    .back { align-self: flex-start; border: 0; background: transparent; color: #d9ba83; padding: 8px 0; }
+    @media (max-width: 600px) {
+      .scene { min-height: 95px; padding: 12px 0; }
+      .seal { width: 58px; font-size: 1.7rem; }
+      .choices { justify-content: center; }
+      .line { min-height: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <section id="landing" class="landing">
+      <div class="eyebrow">府城歷史對話</div>
+      <h1>府城漫談</h1>
+      <button id="start" class="primary">開始遊戲</button>
+    </section>
+    <section id="menu" class="menu" hidden>
+      <div class="eyebrow">選擇主題</div>
+      <h2>有緣人，你可對吾有任何疑問？</h2>
+      <div class="categories">
+        <button class="choice" data-topic="信仰">信仰</button>
+        <button class="choice" data-topic="路名">路名</button>
+        <button class="choice" data-topic="地名">地名</button>
+        <button class="choice" data-topic="吃食">吃食</button>
+        <button class="choice" data-topic="動物">動物</button>
+        <button class="choice" data-topic="植物">植物</button>
+      </div>
+      <p id="notice" class="notice" role="status"></p>
+    </section>
+    <section id="dialogue" class="dialogue" hidden>
+      <button id="back" class="back">← 返回主題</button>
+      <div class="scene" aria-hidden="true">
+        <div class="seal">鄭</div>
+        <div class="scene-name">鄭成功</div>
+        <div id="scene-topic" class="eyebrow">府城・路名</div>
+      </div>
+      <div class="panel">
+        <div id="speaker" class="speaker"></div>
+        <p id="line" class="line" aria-live="polite" aria-atomic="true"></p>
+        <div class="panel-footer">
+          <span id="progress" class="progress"></span>
+          <button id="next" class="next">下一段 ▸</button>
+        </div>
+      </div>
+      <div id="choices" class="choices" aria-label="選擇道路" hidden></div>
+    </section>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const screens = ['landing', 'menu', 'dialogue'];
+    function showScreen(name) {
+      screens.forEach(id => { byId(id).hidden = id !== name; });
+    }
+    const intro = [
+      '這位小友，歡迎來到府城。',
+      '昔日我率軍來臺，在此開創基業。時至今日，雖已相隔數百年，卻仍能在這座城的街道之間，尋見與我及麾下諸將相關的名字。',
+      '你可曾想過，為何府城之中，有些道路以我的名號命名，有些則承載著當年的歷史？',
+      '但說無妨，我願為你一一解惑。'
+    ];
+    const roads = {
+      '開山路': {
+        question: '開山路的「開山」，是在說您嗎？',
+        answers: [
+          '不錯。府城百姓曾尊我為「開山王」，並建廟奉祀。那座廟，便是今日的延平郡王祠。',
+          '到了日治時期，郡王祠改為開山神社，附近一帶也有了「開山町」之名。你若沿著開山路走去，便能在路旁找到延平郡王祠。'
+        ]
+      },
+      '成功路': {
+        question: '成功路的「成功」，難道不是指功成名就？',
+        answers: [
+          '這回你可猜錯了。這條路紀念的，正是我鄭成功。',
+          '戰後，這條路曾叫光復路。後來地方上提議以對臺灣有功的人物為街道命名，光復路便改稱成功路。你若從臺南火車站前望去，還能見到我的塑像。'
+        ]
+      },
+      '東寧路': {
+        question: '東寧路也和您有關嗎？',
+        answers: [
+          '這條路的名字，要從我兒鄭經說起。我身後由他接掌政事，將「東都」改稱「東寧」。',
+          '所以，東寧路所紀念的，不只是一個人，而是我們鄭氏在臺灣治理的那段歲月。'
+        ]
+      },
+      '延平街': {
+        question: '安平的延平街，為什麼叫作「延平」？',
+        answers: [
+          '「延平」二字，取自我的封號「延平郡王」。',
+          '不過，這條街的歷史比我來臺還早。荷蘭人治理安平時，這裡已是市街的一部分。後來的台灣街，就是今日的延平街。從前街上有市場、醫館和鐵匠鋪，來往的人可不少。'
+        ]
+      },
+      '永華路': {
+        question: '永華路紀念的是哪一位人物？',
+        answers: [
+          '是陳永華。他曾任鄭氏政權的諮議參軍，後來輔佐我兒鄭經治理臺灣。',
+          '他重視教育，推動設立學校、推廣儒學。今日府城的孔子廟，便與他的倡議有關。後人以「永華」為道路命名，紀念的正是他在治理與文教上的貢獻。'
+        ]
+      }
+    };
+    const temples = {
+      '延平郡王祠': {
+        question: '為什麼這裡叫作延平郡王祠？',
+        answers: [
+          '「延平郡王」是我在世時受封的爵號。你眼前這座祠，奉祀的便是我。',
+          '我身後，府城百姓感念我率軍來臺，便建廟奉祀，稱它為「開山王廟」。到了清領時期，沈葆楨奏請朝廷為我立專祠，才有了「延平郡王祠」之名。',
+          '從百姓私下祭拜，到朝廷正式列入祀典，同一座祠廟，也見證了不同時代如何看待我。'
+        ]
+      },
+      '鄭成功祖廟': {
+        question: '祖廟和延平郡王祠有什麼不同？',
+        answers: [
+          '若說郡王祠是百姓紀念我的地方，那麼這座祖廟，便是鄭氏子孫慎終追遠之所。',
+          '相傳我兒鄭經於一六六三年建廟，奉祀我、我的夫人董氏，以及鄭氏歷代祖先。後來此處也成為鄭姓宗親祭祖的家廟。',
+          '你若仔細看看，會發現它的格局更像一座傳統大宅。對鄭氏族人而言，這裡不只是廟，也是家族追念先人的地方。'
+        ]
+      },
+      '開元寺': {
+        question: '開元寺原本就是一座佛寺嗎？',
+        answers: [
+          '非也。此地原是我兒鄭經所建的北園別館。相傳他在此營造園林，讓母親安享晚年。',
+          '鄭氏政權結束後，別館逐漸荒廢。後來官員將舊址改建為佛寺，最初稱作「海會寺」，也就是今日的開元寺。',
+          '你若有機會走進寺中，不妨尋一尋「鄭經井」。那口古井，還留著鄭氏一家在此生活的痕跡。'
+        ]
+      },
+      '東門大人廟': {
+        question: '東門大人廟裡的三位王爺，也與您有關嗎？',
+        answers: [
+          '府城流傳著這樣一個說法：朱、池、李三位王爺，分別指的是我、我的兒子鄭經，以及我的孫子鄭克臧。',
+          '相傳清領時期，百姓顧慮政治忌諱，便借王爺信仰寄託對鄭氏三代的追念。不過，三位王爺的身分另有不同說法，並非所有記載都一致。',
+          '這座廟最耐人尋味之處，便在於神明的名號背後，還藏著一段流傳至今的地方記憶。'
+        ]
+      },
+      '安平開臺天后宮': {
+        question: '安平的媽祖廟，為何叫作開臺天后宮？',
+        answers: [
+          '相傳我率軍渡海來臺之前，曾自湄洲祖廟恭請媽祖神像隨行，祈求航程平安。這尊媽祖，後來便奉祀於安平。',
+          '你若留意殿中的媽祖神像，會發現祂的手指與關節可以活動。這種「軟身媽祖」，在臺灣並不多見。',
+          '安平人至今仍有迎請媽祖、遙祭湄洲祖廟的習俗。從渡海祈安到安平居民的日常信仰，這段緣分便這樣延續了下來。'
+        ]
+      }
+    };
+    const places = {
+      '臺北劍潭': {
+        question: '劍潭的名字，真的與您的寶劍有關嗎？',
+        answers: [
+          '劍潭之名，府城以北流傳著一段與我有關的故事。',
+          '相傳昔日我率軍經過此地，遇見河中妖怪作祟，令水面風浪大作。於是我將隨身寶劍投入水中，才使風浪平息，地方百姓便將此地稱為「劍潭」。',
+          '不過，關於劍潭的由來，另有一說是荷蘭人將劍插入樹中，後來樹皮生長，將寶劍包覆其中。',
+          '究竟哪一段故事才是地名的真正起源，便得從昔日的地方志中尋找線索了。'
+        ]
+      },
+      '新北鶯歌': {
+        question: '鶯歌這個地名，為什麼聽起來像是一隻鳥？',
+        answers: [
+          '那便要從山上的一塊奇石說起了。你若遠望那塊巨石，便會發現它的形貌宛如一隻飛鳥。',
+          '民間相傳，那並非尋常岩石，而是一隻會吐出濃霧、阻擾行人的妖鳥。我率軍經過此地時，便命將士將其擊退。',
+          '後來，這塊奇石被稱為「鶯歌石」，其名也逐漸成為當地的地名。',
+          '然而，這是後世流傳的故事。依照史料記載，我在臺活動的範圍主要位於南部，並無可靠證據證明我曾親自到過鶯歌。'
+        ]
+      },
+      '南投國姓': {
+        question: '南投的國姓鄉，是為了紀念您而命名的嗎？',
+        answers: [
+          '「國姓爺」確是世人對我的尊稱。因我受隆武帝賜予國姓朱氏，故有此名。',
+          '而南投的國姓鄉，民間也流傳著與鄭氏軍隊相關的故事。相傳我麾下的將領劉國軒率軍深入中部，追至北港溪一帶，並在當地駐紮。',
+          '然而，另有考證指出，當地早期稱作「國勝埔」，後來才逐漸轉變為「國姓」。',
+          '因此，此地是否真因我的名號而得名，至今仍有不同說法。'
+        ]
+      },
+      '臺南新營': {
+        question: '新營的「營」字，是指軍營嗎？',
+        answers: [
+          '正是。昔日我率軍來臺，為了維持軍隊的糧食供應，便推行屯田之制，使將士在駐守之餘，也能開墾土地、耕種糧食。',
+          '軍隊分駐各地，設立營盤，隨著時間推移，軍營周邊逐漸形成聚落。',
+          '相傳早先的軍營位於今日鹽水一帶，後來另設新營，於是便有了「舊營」與「新營」之分。',
+          '今日的新營，便保留了那段軍事屯墾的歷史。'
+        ]
+      },
+      '高雄左營': {
+        question: '左營的名字，是否與軍隊的編制有關？',
+        answers: [
+          '不錯。昔日軍隊依不同的編制與方位分駐各地，設有前、後、左、右、中等部隊。',
+          '相傳我麾下的宣毅左鎮曾在今日左營一帶駐紮，因此留下了「左營」之名。',
+          '不過，也有另一種說法，認為此名源於後來清軍的駐防編制。',
+          '無論是哪一種說法，這個「營」字，都讓後人得以從地名中窺見昔日軍事駐防的歷史。'
+        ]
+      }
+    };
+    const foods = {
+      '虱目魚': {
+        question: '虱目魚為什麼又叫國姓魚？',
+        answers: [
+          '相傳我初到安平時，漁民獻上一尾鮮魚。我問道：「這是什麼魚？」後人便說，這句問話輾轉成了「虱目魚」的名字。',
+          '不過，這只是其中一種傳說。也有人認為，魚名與魚苗細小如虱的雙眼有關。至於「國姓魚」這個別名，則把這尾魚與我的名號連在了一起。'
+        ]
+      },
+      '蚵仔煎': {
+        question: '蚵仔煎也是您發明的嗎？',
+        answers: [
+          '府城有一種說法：昔日圍攻荷蘭人時，軍中糧食不足，便將當地的蚵仔、蔬菜與地瓜粉煎成餅，供將士充飢。',
+          '但你可別急著把這筆功勞算在我頭上。蚵仔煎也見於閩南民間飲食，究竟是否起於那場戰事，並無定論。'
+        ]
+      },
+      '安平煎䭔': {
+        question: '安平人過端午節，為什麼會煎䭔？',
+        answers: [
+          '相傳我來臺那年，軍中缺米，到了端午也湊不出足夠的糯米包粽子。於是將番薯、豆類磨成粉漿，拌入蝦米、肉末或糖，煎成鹹甜各味的點心。',
+          '後來安平人又把端午煎䭔的習俗，與追念我的故事連在一起。這段往事由地方耆老口耳相傳，也讓這道點心多了一層節日的記憶。'
+        ]
+      },
+      '成功啤酒': {
+        question: '為什麼啤酒罐上會有您的畫像？',
+        answers: [
+          '原來你說的是後世的「成功啤酒」。那可不是我在世時的飲食，而是臺南市文化局與臺灣菸酒公司合作推出的紀念商品。',
+          '善化啤酒廠早年名為「成功啤酒廠」，後人便借了我名字中的「成功」二字，將我的畫像融入包裝設計。這段故事講的是現代臺南如何運用歷史人物的形象。'
+        ]
+      }
+    };
+    const animals = {
+      '鯨魚': {
+        question: '為什麼有人說您是東海長鯨？',
+        answers: [
+          '相傳我出生之前，平戶海面上出現了一尾巨鯨。我的母親翁氏也曾夢見大魚朝自己懷中躍來，醒後便生下了我。',
+          '後來又有傳聞，說荷蘭人夢見一位衣冠端正的男子騎鯨進入鹿耳門。沒過多久，我的船隊便抵達臺灣。',
+          '百姓把我比作東海長鯨，既是說我與海有緣，也寄託了對我來臺的種種想像。'
+        ]
+      },
+      '白鹿': {
+        question: '白鹿為什麼被視為神獸？',
+        answers: [
+          '在古人的眼中，白鹿是難得一見的祥瑞。有人相信鹿活得夠久，毛色便會轉白，因此也以白鹿寄託長壽與吉祥之意。',
+          '若把牠放進開臺的故事裡，白鹿便像是上天送來的賀禮，象徵新局將開。不過，這是祥瑞的寓意，並非說我當真見過白鹿降世。'
+        ]
+      },
+      '白馬': {
+        question: '白馬又代表什麼？',
+        answers: [
+          '你不妨想像，一位將領騎著白馬，迎著海風登岸。白馬的潔白與將領的威儀，便能襯出英雄出場的氣勢。',
+          '若要問牠是否真是我的坐騎，還得看是哪一則地方傳說，不可只憑一幅畫便當作史實。'
+        ]
+      },
+      '虎爺': {
+        question: '廟裡神桌下的虎爺，也是神獸嗎？',
+        answers: [
+          '虎爺是民間信仰中的動物神，常在神桌下守護廟境，也有作為神明坐騎的說法。',
+          '別看牠伏在桌下，百姓可是盼著牠護佑平安。相傳虎爺喜愛孩子，因此也有人向牠祈求孩童健康。'
+        ]
+      },
+      '巨鷹': {
+        question: '聽說您曾遇過一隻巨鷹？',
+        answers: [
+          '三峽一帶流傳著鷹哥與鳶鳥的故事。相傳兩隻巨鳥盤踞山間，吐出濃霧，讓過路的人辨不清方向。',
+          '後來故事裡的我率軍經過，設法平息了這場怪事。巨鳥也化作山間的奇石，留給後人辨認。'
+        ]
+      },
+      '鳶鳥': {
+        question: '那另一隻鳶鳥呢？',
+        answers: [
+          '鳶鳥便是那則故事裡與鷹哥相對的另一隻妖鳥。傳說牠振翅吐霧，後來化作今日三峽的鳶山。',
+          '你若將兩座山頭放在一起看，便能明白，為何百姓會把牠們想成一對隔山相望的巨鳥。'
+        ]
+      },
+      '大魚': {
+        question: '大魚不是象徵您的神獸嗎？',
+        answers: [
+          '問得好。同樣是大魚，在不同故事裡，牠的身分可不一樣。',
+          '士林劍潭的傳說中，河裡有魚精作怪，故事中的我便以寶劍將牠降伏，寶劍也沉入潭底。這裡的大魚是地方傳說中的妖怪，與象徵我身世的東海長鯨並非同一回事。'
+        ]
+      },
+      '海龜': {
+        question: '龜山島也有您的傳說？',
+        answers: [
+          '相傳我率軍經過噶瑪蘭外海時，遇見一隻巨龜，身旁還有兩顆巨卵。故事說巨龜興起風霧，阻擋了船隊。',
+          '後來巨龜化為龜山島，兩顆巨卵也成了附近的小島。你瞧，遠遠望去，島嶼的輪廓是不是就像一隻浮在海上的龜？'
+        ]
+      }
+    };
+    const animalGroups = {
+      '神獸篇': ['鯨魚', '白鹿', '白馬', '虎爺'],
+      '妖獸篇': ['巨鷹', '鳶鳥', '大魚', '海龜']
+    };
+    const plants = {
+      '梅花': {
+        question: '為什麼古人如此喜愛梅花？',
+        answers: [
+          '梅花常在寒冬中綻放。別的花尚未迎來春日，枝頭已先有了花香。',
+          '古人愛它，便是愛它不畏嚴寒、先春而開的氣節。對我而言，若要守住心中所信之事，也該有幾分梅花的風骨。'
+        ]
+      },
+      '松樹': {
+        question: '松樹看起來平凡，為什麼也值得一談？',
+        answers: [
+          '你且看看那松枝。四季更迭，松針仍常保青綠。',
+          '古人常以松柏比喻堅貞長久，也以它們寄託長壽的祝願。人處順境時，要堅守志向並不難；難的是風雨來時，仍不改其志。'
+        ]
+      },
+      '竹子': {
+        question: '竹子除了長得高，還有什麼寓意？',
+        answers: [
+          '竹身中空，枝幹有節，遇風雖會彎曲，卻能隨風而動。',
+          '古人由此想到「虛心」與「氣節」。有本事的人，仍須留心聽取他人的見解；懂得應變，也不代表要放棄自己的原則。'
+        ]
+      },
+      '雞蛋花': {
+        question: '這朵花中間是黃色，外面是白色，難道就叫雞蛋花？',
+        answers: [
+          '正是。常見的白瓣黃心，瞧來便像一枚剝了殼的雞蛋。',
+          '雞蛋花喜暖，花朵帶有香氣。你若在府城的庭院或寺廟周邊見到它，不妨停下來細看。它不像梅、松、竹那樣，常被古人用來比擬君子，卻自有一番南方花木的風情。'
+        ]
+      },
+      '含笑花': {
+        question: '含笑花的名字，聽起來像是花也會笑？',
+        answers: [
+          '你瞧它的花瓣，開得含蓄，常未完全舒展，彷彿有人微微含笑。',
+          '它的香氣卻不含糊，花朵雖小，仍能讓人循香尋來。若說梅花有傲骨，含笑花便有幾分含蓄的情致。'
+        ]
+      }
+    };
+    const topics = {
+      '植物': {
+        items: plants,
+        intro: [
+          '這位小友，你可曾留意，府城的庭院與廟埕之中，藏著不少花木？',
+          '梅有傲骨，松有長青之姿，竹則中空而有節。古人觀花木，往往也在其中寄託自己的志向。',
+          '至於雞蛋花與含笑花，則各有一番風情。你想先聽哪一種？'
+        ],
+        closing: [
+          '一枝梅、一株松、一竿竹，各有其姿；雞蛋花與含笑花，也各有其香。',
+          '賞花木，不只在看它們的模樣，也在看人們如何將心中的志向與情感寄託其中。',
+          '你若還想認識別的花木，儘管再問。'
+        ],
+        exit: '沒有其他疑問了'
+      },
+      '動物': {
+        items: animals,
+        intro: [
+          '小友，你可曾聽過，府城的百姓說我與東海的巨鯨有幾分淵源？',
+          '在後人的傳說裡，有些神獸帶來祥瑞，象徵天命所歸；也有些妖獸興風作怪，成了英雄故事中的對手。',
+          '這些故事，有的見於古籍，有的在地方流傳。你想先聽哪一隻？'
+        ],
+        closing: [
+          '同一種動物，在不同地方的故事裡，可能是祥瑞，也可能是妖怪。百姓望著山川海岸，便把心中的敬畏與想像，說成了一代代的傳說。',
+          '還有哪一隻神獸或妖獸，令你感到好奇？'
+        ],
+        exit: '沒有其他疑問了'
+      },
+      '吃食': {
+        items: foods,
+        intro: [
+          '這位小友，方才談過府城的街道與廟宇，這回咱們聊聊餐桌上的故事。',
+          '你可知道，安平的漁獲、端午的點心，乃至後人以我之名設計的酒標，都流傳著與我相關的故事。',
+          '你想先聽哪一樣？但說無妨，我願為你一一解惑。'
+        ],
+        closing: [
+          '一尾魚、一塊煎䭔，甚至一張後人設計的酒標，都能牽出不同年代的故事。',
+          '有些是百姓口耳相傳的軼聞，有些則是後世的創意。你若還有好奇的地方，儘管再問。'
+        ],
+        exit: '沒有其他疑問了'
+      },
+      '地名': {
+        items: places,
+        intro: [
+          '這位小友，你可知道，這座島上有許多地名，都流傳著與我及鄭氏軍隊相關的故事？',
+          '有些源於昔日軍隊的駐紮與屯墾，有些則是百姓代代相傳的奇聞軼事。',
+          '你若對這些地方有所疑問，儘管選擇，但說無妨，我願為你一一解惑。'
+        ],
+        closing: [
+          '這些地名，有的記錄了軍隊駐紮與開墾的歲月，有的則承載著百姓對歷史人物的想像。',
+          '傳說未必皆為史實，卻也反映了後世百姓如何記憶我們。',
+          '若你還想了解其他地方的故事，儘管再問。'
+        ],
+        exit: '沒有其他疑問了'
+      },
+      '路名': {
+        items: roads,
+        intro,
+        closing: ['這條街的來歷，你可明白了？若還有想知道的，儘管問來。'],
+        exit: '沒有其他疑問了'
+      },
+      '信仰': {
+        items: temples,
+        intro: [
+          '這位小友，歡迎來到府城。',
+          '昔日我率軍渡海來臺，將士們仰賴神明庇佑，百姓亦藉由信仰寄託心願。',
+          '時至今日，府城之中仍有許多廟宇，流傳著與我及鄭氏家族相關的故事。',
+          '你若對這些廟宇有所疑問，儘管選擇，但說無妨，我願為你一一解惑。'
+        ],
+        closing: [
+          '府城的信仰故事，你可聽明白了？有些記載留在碑文與史冊之中，有些則由百姓一代代傳述。',
+          '若還有哪座廟宇令你好奇，儘管再問。'
+        ],
+        exit: '沒有其他疑問了'
+      }
+    };
+    let lines = [];
+    let index = 0;
+    let choosing = false;
+    let selectedItem = '';
+    let activeTopic = '';
+    let animalStage = 'all';
+    let ending = false;
+    function showMenu() {
+      showScreen('menu');
+      byId('notice').textContent = '';
+    }
+    function play(sequence, isEnding = false) {
+      lines = sequence;
+      index = 0;
+      choosing = false;
+      ending = isEnding;
+      byId('choices').hidden = true;
+      renderLine();
+    }
+    function renderLine() {
+      const current = lines[index];
+      byId('speaker').textContent = current.speaker;
+      byId('line').textContent = '「' + current.text + '」';
+      byId('progress').textContent = (index + 1) + ' / ' + lines.length;
+      byId('next').textContent = ending ? '返回主題 ▸' : index === lines.length - 1 ? '顯示選項 ▸' : '下一段 ▸';
+      byId('next').hidden = false;
+    }
+    function advance() {
+      if (choosing) return;
+      if (ending) {
+        ending = false;
+        showMenu();
+        return;
+      }
+      if (index < lines.length - 1) {
+        index++;
+        renderLine();
+      } else {
+        showChoices();
+      }
+    }
+    function showChoices() {
+      choosing = true;
+      byId('next').hidden = true;
+      const choiceLabel = { '信仰': '廟宇', '路名': '道路', '地名': '地方', '吃食': '吃食', '動物': '動物', '植物': '花木' }[activeTopic];
+      byId('progress').textContent = '請選擇' + choiceLabel;
+      const box = byId('choices');
+      box.replaceChildren();
+      const topic = topics[activeTopic];
+      box.setAttribute('aria-label', '選擇' + choiceLabel);
+      if (activeTopic === '動物' && animalStage === 'groups') {
+        byId('progress').textContent = '請選擇篇章';
+        Object.keys(animalGroups).forEach(group => {
+          const button = document.createElement('button');
+          button.className = 'choice';
+          button.textContent = group;
+          button.addEventListener('click', () => showAnimalGroup(group));
+          box.append(button);
+        });
+        appendExit(box, topic.exit);
+        box.hidden = false;
+        return;
+      }
+      Object.keys(topic.items).filter(name => name !== selectedItem).forEach(name => {
+        const button = document.createElement('button');
+        button.className = 'choice';
+        button.textContent = name;
+        button.addEventListener('click', () => selectItem(name));
+        box.append(button);
+      });
+      if (activeTopic !== '動物') appendExit(box, topic.exit);
+      box.hidden = false;
+    }
+    function appendExit(box, label) {
+      const exit = document.createElement('button');
+      exit.className = 'choice leave';
+      exit.textContent = label;
+      exit.addEventListener('click', () => {
+        if (label === '沒有其他疑問了') {
+          play([{ speaker: '鄭成功', text: '若小友有其他問題，歡迎隨時向我提問。' }], true);
+        } else {
+          showMenu();
+        }
+      });
+      box.append(exit);
+    }
+    function showAnimalGroup(group) {
+      const box = byId('choices');
+      box.replaceChildren();
+      box.setAttribute('aria-label', group);
+      byId('progress').textContent = '請選擇' + group + '中的動物';
+      animalGroups[group].forEach(name => {
+        const button = document.createElement('button');
+        button.className = 'choice';
+        button.textContent = name;
+        button.addEventListener('click', () => selectItem(name));
+        box.append(button);
+      });
+      const back = document.createElement('button');
+      back.className = 'choice leave';
+      back.textContent = '返回篇章';
+      back.addEventListener('click', showChoices);
+      box.append(back);
+      box.hidden = false;
+    }
+    function selectItem(name) {
+      selectedItem = name;
+      if (activeTopic === '動物') animalStage = 'groups';
+      const topic = topics[activeTopic];
+      const item = topic.items[name];
+      play([
+        { speaker: '玩家', text: item.question },
+        ...item.answers.map(text => ({ speaker: '鄭成功', text })),
+        ...topic.closing.map(text => ({ speaker: '鄭成功', text }))
+      ]);
+    }
+    byId('start').addEventListener('click', showMenu);
+    document.querySelectorAll('[data-topic]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (!Object.prototype.hasOwnProperty.call(topics, button.dataset.topic)) {
+          byId('notice').textContent = button.dataset.topic + '主題尚未開放，請先選擇信仰、路名、地名、吃食、動物或植物。';
+          return;
+        }
+        activeTopic = button.dataset.topic;
+        selectedItem = '';
+        animalStage = 'all';
+        byId('scene-topic').textContent = '府城・' + activeTopic;
+        showScreen('dialogue');
+        play(topics[activeTopic].intro.map(text => ({ speaker: '鄭成功', text })));
+      });
+    });
+    byId('next').addEventListener('click', advance);
+    byId('back').addEventListener('click', showMenu);
+    document.addEventListener('keydown', event => {
+      if (byId('dialogue').hidden || choosing || event.repeat) return;
+      if ((event.key === ' ' || event.key === 'Enter') && event.target.tagName !== 'BUTTON') {
+        event.preventDefault();
+        advance();
+      }
+    });
+  </script>
+</body>
+</html>
